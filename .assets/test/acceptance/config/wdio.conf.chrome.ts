@@ -6,7 +6,7 @@ const RUNTIME_ENV: string = process.env.RUNTIME_ENV || "local";
 const chromeStable: Record<string, any> = {
     maxInstances: 5,
     browserName: "chrome",
-    browserVersion: "stable",
+    // No browserVersion: use the installed Chrome, and download one only if it is missing
 };
 
 

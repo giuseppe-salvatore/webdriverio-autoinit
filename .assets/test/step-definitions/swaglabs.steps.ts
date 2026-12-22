@@ -31,11 +31,12 @@ When(
 );
 
 When("I select a product", async () => {
-  await (await $(".inventory_item_img")).click();
+  await (await $("#item_4_img_link")).click();
 });
 
 When("I add a product to my cart", async () => {
-  const addToCartButton = await $("button*=Add to cart");
+  // The cart is kept between scenarios, so take the first product not yet added
+  const addToCartButton = await $('(//button[text()="Add to cart"])[1]');
   await addToCartButton.waitForExist();
   await addToCartButton.waitForClickable();
   await addToCartButton.click();
@@ -54,13 +55,8 @@ When("I logout of the application", async () => {
 });
 
 Then("I should see the six product list items", async () => {
-  const items = await $$(".inventory_item");
-  items.forEach((it) => {
-    it.waitForExist();
-  });
-
-  // Then we test the expectations
-  expect(items).toHaveLength(6);
+  // Retries until the list is loaded
+  await expect($$(".inventory_item")).toBeElementsArrayOfSize(6);
 });
 
 Then("I should see login error message", async () => {

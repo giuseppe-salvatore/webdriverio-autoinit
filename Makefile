@@ -1,7 +1,10 @@
 SHELL := /bin/bash
 
 
-all: clean prepare install test fixup test apply run
+all: check clean prepare install test fixup test apply run
+
+check :
+	@scripts/check-env.sh
 
 git-init :
 	git init .
@@ -10,7 +13,16 @@ git-init :
 	git commit -m "Initial Commit"
 
 prepare :
-	expect -f scripts/wdio-setup
+	@test -f package.json || echo '{"name": "webdriverio-autoinit", "type": "module"}' > package.json
+	yarn add -D @wdio/cli@latest
+	@# Not `yarn create wdio`: yarn 1 drops the flags before they reach the wizard
+	node_modules/.bin/wdio config --yes \
+		--framework cucumber \
+		--typescript \
+		--generate-test-files \
+		--page-objects \
+		--no-agent-support \
+		--no-npm-install
 
 install : prepare
 	@rm -rf package-lock.json 
@@ -38,10 +50,8 @@ version :
 	@echo `cat package.json |grep cli|grep -Po '[\d.]+' `
 
 fixup :
-	@python3 -m venv scripts/.pyvenv
-	source scripts/.pyvenv/bin/activate
-	@python -m scripts.packagejson-fixup
-	@python -m scripts.tsconfig-fixup
+	@python3 -m scripts.packagejson-fixup
+	@python3 -m scripts.tsconfig-fixup
 	@echo "Fixup package.json ... DONE"
 	@echo "Fixup tsconfig.json ... DONE"
 	yarn
@@ -51,9 +61,10 @@ fixup :
 
 apply :
 	@rm -rf features/*
-	@cp -r .assets/test test/
+	@mkdir -p test
+	@cp -r .assets/test/. test/
 
-.PHONY: clean
+.PHONY: all check git-init prepare install test run version fixup apply clean
 clean :
 	rm -rf package.json package-lock.json node_modules/ \
                features/ babel.config.js tsconfig.json wdio.conf.* \
