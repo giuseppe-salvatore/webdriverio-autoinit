@@ -1,39 +1,53 @@
 # Webdriver.io autotest/autoinit
 
-As I incurred in multiple problems upgrading versions of Webdriver.io I though of automating the process so that it can be tested easily.
-The testing is split in two phases.
+I had many problems when upgrading Webdriver.io, so I automated the process to make it easy to test.
+The testing is split in two phases:
 
-1. Make sure you can pull the Webdriver.io latest version, install it, configure it and execute it. This should simply succeed
-but it has not always been the case especially when I changed the configuration options to use Cucumber/Typescript
+1. Install, configure and run the latest Webdriver.io with Cucumber and Typescript. This should simply work, but it has not always been the case.
 
-2. Make sure my custom projects don't break with the latest version. To do so I simply apply my project files (which simply means copying the test folder in the .assets folder in the root directory) to
-the dependencies installed earlier, and run the tests again (in this repo there's an example with a dummy project with a few test cases, real projects are much bigger :) )
+2. Make sure my own projects don't break with the latest version. My project files are applied on top of that installation and the tests run again. This repo has a small example project; real projects are much bigger :)
 
-# Pre-requisites
+# Prerequisites
 
-- A linux distribution or WSL on Windows (I haven't tested it on Git Bash)
+- A Linux distribution, or WSL on Windows (I haven't tested it on Git Bash)
 - python 3
-- expect package (apt-get install expect)
 - make
-- yarn
-- node 18
+- [nvm](https://github.com/nvm-sh/nvm)
+- a display, or `xvfb` if you don't have one (e.g. on a server)
+- internet access
 
 # Setup
 
-To prepare for the installation
 ```
-nvm use 18
-source scripts/.pyvenv/bin/activate
+nvm install
+npm install -g yarn@1.22.22
+make check
 ```
 
-Then just run
+`make check` lists anything missing and how to fix it.
+
+# Run
+
 ```
 make
 ```
 
-# More details
+or, without a display:
 
-If you look at the Makefile you will find other useful targets you might want to execute
+```
+xvfb-run -a make
+```
+
+The first run downloads about 450 MB of packages, so it can take several minutes.
+
+The Makefile has a target for each step, if you want to run them one by one.
 
 # Customize it for your project
-You can either follow the same directory structure that I have used (a top level test folder, everything in there, also the Webdriver.io configuration file) and the appropriate changes to the scripts in the package.json or you want to follow a different approach be midnful of the changes needed in the apply target of the Makefile
+
+Replace the example in `.assets/test` with your own `test` folder, including the Webdriver.io configuration files.
+If your configuration files have different names, update the scripts in `scripts/packagejson-fixup.py`.
+If your project has a different folder structure, change the `apply` target in the Makefile too.
+
+# Working on this repo
+
+[AGENTS.md](AGENTS.md) has the notes for coding agents: generated files, how to check a change, and known gotchas.

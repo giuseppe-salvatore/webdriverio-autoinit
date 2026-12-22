@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+  schedule:
+    # Mondays at 06:00 UTC, to catch new WebdriverIO releases that break something
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm install -g yarn@1.22.22
+      - run: xvfb-run -a make
